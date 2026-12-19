@@ -1,0 +1,9 @@
+﻿name = "holiday-report"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+# account_id = "YOUR_CLOUDFLARE_ACCOUNT_ID"
+
+[[kv_namespaces]]
+binding = "HOLIDAY_KV"
+id = "YOUR_KV_NAMESPACE_ID"
