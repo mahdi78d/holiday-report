@@ -342,7 +342,497 @@ async function handleApi(request, env) {
 
 const PM = JSON.stringify(PERSIAN_MONTHS);
 const PW = JSON.stringify(PERSIAN_WEEKDAYS_GREGORIAN);
-const HTML = `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>تقویم تعطیلات</title><style>@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');*{box-sizing:border-box}body{font-family:'Vazirmatn',Tahoma,"Iran Sans",Arial,sans-serif;background:#f5f7fa;color:#222;margin:0;direction:rtl;padding:16px}#app{max-width:820px;margin:0 auto;width:100%}header{background:#1f2937;color:#fff;padding:20px;border-radius:12px;margin-bottom:16px}h1{margin:0 0 8px 0;font-size:20px;line-height:1.4}.sub{opacity:.9;font-size:13px;line-height:1.7}#countdown{font-size:28px;font-weight:bold;margin:12px 0;color:#ef4444;line-height:1.4}#countdown-friday{font-size:20px;color:#c4b5fd;margin-bottom:6px;line-height:1.4}#next-date{font-size:14px;color:#d1d5db;line-height:1.6}.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid #e5e7bb;overflow:hidden}h3{margin:0 0 12px 0;font-size:16px;border-bottom:2px solid #1f2937;padding-bottom:6px}.small{color:#6b7280;font-size:13px}.err{color:#dc2626;background:#fef2f2;padding:12px;border-radius:8px}.cal-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.cal-grid{width:100%;min-width:420px;border-collapse:separate;border-spacing:3px;background:#fff;margin-top:8px;table-layout:fixed}.cal-grid th{background:#f3f4f6;color:#374151;font-size:12px;padding:6px 2px;text-align:center}.cal-cell{width:14.28%;height:56px;text-align:center;font-size:13px;padding:4px 2px;border-radius:6px;vertical-align:top;overflow:hidden}.cal-cell.today{background:#86efac;border:2px solid #15803d}.cal-cell.holiday{background:#fecaca;color:#991b1b}.cal-cell.weekend{background:#ede9fe;color:#5b21b6}.cal-cell.leave{background:#fef3c7;color:#92400e}.cal-cell.holiday.weekend{background:#fbcfe8;color:#9d174d}.cal-cell.leave.holiday{background:#fed7aa;color:#9a3412}.cal-cell.leave.weekend{background:#ccfbf1;color:#047857}.cal-day{font-weight:bold;font-size:14px;display:block;line-height:1.2}.cal-jalali{font-size:10px;color:#6b7280;margin-top:2px;display:block;line-height:1.2}.cal-title{font-size:9px;color:#6b7280;line-height:1.2;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.leg{display:flex;gap:8px 12px;flex-wrap:wrap;margin-top:4px}.leg span{display:flex;align-items:center;gap:4px;font-size:12px}.leg .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 10px}.leg .dot.holiday{background:#fecaca;border:1px solid #991b1b}.leg .dot.weekend{background:#ede9fe;border:1px solid #7c3aed}.leg .dot.leave{background:#fef3c7;border:1px solid #92400e}.leg .dot.today{background:#86efac;border:2px solid #15803d}@media (max-width:600px){body{padding:10px}header{padding:16px}h1{font-size:18px}#countdown{font-size:22px}#countdown-friday{font-size:17px}#next-date{font-size:13px}.card{padding:12px}.cal-grid{min-width:360px;border-spacing:2px}.cal-grid th{font-size:10px;padding:4px 1px}.cal-cell{height:48px;padding:3px 1px}.cal-day{font-size:12px}.cal-jalali{font-size:9px}.cal-title{font-size:8px}.leg span{font-size:11px}}@media (max-width:420px){body{padding:8px}header{padding:14px;border-radius:10px}h1{font-size:17px}.sub{font-size:12px}#countdown{font-size:20px}#countdown-friday{font-size:15px}.card{padding:10px;border-radius:10px}.cal-grid{min-width:320px;border-spacing:2px}.cal-cell{height:44px;border-radius:4px}.cal-day{font-size:11px}.cal-jalali{font-size:8px}.cal-title{display:none}.leg{gap:6px 10px}}</style></head><body><div id="app"><header><h1>تقویم تعطیلات و تحلیل</h1><div class="sub">بک‌اند: تقویم از time.ir (ذخیره‌سازی در دیتابیس کلودفلر، بروز رسانی اول هر ماه)</div><div id="countdown">--</div><div id="countdown-friday">--</div><div id="next-date"></div></header><div class="card"><div class="leg"><span><span class="dot holiday"></span>تعطیل رسمی</span><span><span class="dot weekend"></span>جمعه/انتهای هفته</span><span><span class="dot leave"></span>پیشنهاد مرخصی</span><span><span class="dot today"></span>امروز</span></div><div id="cal-title"></div><div class="cal-wrap"><table class="cal-grid" id="cal-grid"></table></div></div><div class="card small">آخرین بروز رسانی بک‌اند: <span id="updated">--</span></div></div><script>const PMONTHS=` + PM + `;const PWEEKDAYS=` + PW + `;const PD=(s)=>String(s==null?'':s).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]);const toPersian=PD;async function load(){try{const r=await fetch('/api/holidays');if(!r.ok)throw new Error('خطای سرور');const d=await r.json();if(d.error){document.body.innerHTML='<div class="err">'+d.error+(d.detail?' : '+PD(d.detail):'')+'</div>';return}const nh=d.nextHoliday;const nf=d.nextFriday;document.getElementById('countdown').innerHTML=nh?'روز شمار تا تعطیلات بعدی: '+PD(nh.countdownDays)+' روز ('+PD(nh.jd)+' '+PMONTHS[nh.jm-1]+' '+PD(nh.jy)+')':'تعطیلی تا پایان سال ثبت نشده است';document.getElementById('countdown-friday').innerHTML=nf?'تا جمعه بعدی: '+PD(nf.countdownDays)+' روز ('+PD(nf.jd)+' '+PMONTHS[nf.jm-1]+' '+PD(nf.jy)+')':'--';document.getElementById('next-date').innerHTML=nh?PD(nh.greg)+' - '+nh.titles.join('، '):'';let calHtml='<thead><tr>';const wdNames=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه'];wdNames.forEach(w=>calHtml+='<th>'+w+'</th>');calHtml+='</tr></thead><tbody>';const cal=d.calendar;let weekCells=Array(7).fill('<td></td>');for(let k=0;k<cal.length;k++){const cell=cal[k];const col=(cell.wd+1)%7;weekCells[col]='<td class=\"'+(cell.today?'today ':'')+(cell.holiday?'holiday ':'')+(cell.weekend?'weekend ':'')+(cell.leave?'leave ':'')+'cal-cell\"><span class=\"cal-day\">'+PD(cell.jd)+'</span><span class=\"cal-jalali\">'+PMONTHS[cell.jm-1].slice(0,3)+' '+PD(cell.jy)+'</span>'+(cell.titles.join('، ')?'<span class=\"cal-title\">'+cell.titles.join('، ')+'</span>':'')+'</td>';if(cell.wd===5){calHtml+='<tr>'+weekCells.join('')+'</tr>';weekCells=Array(7).fill('<td></td>');}}if(weekCells.some(c=>c!=='<td></td>'))calHtml+='<tr>'+weekCells.join('')+'</tr>';document.getElementById('cal-grid').innerHTML=calHtml;document.getElementById('cal-title').innerHTML='تقویم سال '+PD(d.year)+' (تا پایان سال)';document.getElementById('updated').innerText=PD(new Date(d.scrapedAt).toLocaleString('fa-IR',{timeZone:'Asia/Tehran'}));if(nh||nf){const th=nh?new Date(nh.greg+'T00:00:00Z').getTime():Infinity;const tf=nf?new Date(nf.greg+'T00:00:00Z').getTime():Infinity;setInterval(()=>{const now=Date.now();const lh=Math.ceil((th-now)/86400000);const lf=Math.ceil((tf-now)/86400000);document.getElementById('countdown').innerHTML='تا تعطیلات بعدی: '+(lh>0?PD(lh):'۰')+' روز';document.getElementById('countdown-friday').innerHTML='تا جمعه بعدی: '+(lf>0?PD(lf):'۰')+' روز';},60000)}}catch(e){document.body.innerHTML='<div class="err">خطا در بارگذاری: '+PD(e.message)+'</div>'}}load();</script></body></html>`;
+const HTML = `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>تقویم تعطیلات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2efe7;
+  --surface:#fbfaf7;
+  --surface-2:#f7f4ee;
+  --ink:#1c1b19;
+  --ink-2:#57534c;
+  --ink-3:#6f6a61;
+  --line:#e3ded4;
+  --line-2:#d6d0c4;
+  --accent:#b4472c;
+  --accent-soft:#f4dfd6;
+  --accent-ink:#7a2d19;
+  --holiday:#f6d9d2;
+  --holiday-ink:#7a2b1d;
+  --weekend:#ece7db;
+  --weekend-ink:#5f5a50;
+  --leave:#f7e3b0;
+  --leave-ink:#6b4a12;
+  --today-bg:#1c1b19;
+  --today-ink:#fbfaf7;
+  --radius:18px;
+  --radius-sm:11px;
+  --shadow:0 1px 2px rgba(28,27,25,.05),0 8px 28px -14px rgba(28,27,25,.18);
+  --font:'Vazirmatn',Tahoma,"Iran Sans",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.7;
+  direction:rtl;
+  padding:34px 22px 56px;
+}
+#app{max-width:960px;margin:0 auto;width:100%}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* ---------- Opening ---------- */
+.page-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:18px;
+  flex-wrap:wrap;
+  margin-bottom:26px;
+  padding:0 2px;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{
+  width:38px;height:38px;flex:0 0 38px;
+  border-radius:11px;
+  background:var(--ink);
+  display:grid;place-items:center;
+}
+.brand-mark svg{display:block}
+.brand h1{
+  margin:0;
+  font-size:clamp(22px,3.2vw,30px);
+  font-weight:700;
+  line-height:1.25;
+  letter-spacing:-.015em;
+}
+.brand .sub{
+  margin-top:2px;
+  color:var(--ink-3);
+  font-size:12.5px;
+  line-height:1.6;
+}
+.head-meta{
+  display:flex;align-items:center;gap:8px;
+  color:var(--ink-3);font-size:12.5px;
+  white-space:nowrap;
+  padding-bottom:3px;
+}
+.head-meta .pulse{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+
+/* ---------- Countdown band ---------- */
+.band{
+  display:grid;
+  grid-template-columns:1.35fr 1fr;
+  gap:14px;
+  margin-bottom:18px;
+}
+.stat{
+  position:relative;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px 24px;
+  box-shadow:var(--shadow);
+  min-width:0;
+}
+.stat--primary{
+  background:var(--ink);
+  color:#f7f4ee;
+  border-color:var(--ink);
+  overflow:hidden;
+}
+.stat--primary::after{
+  content:"";position:absolute;
+  inset-inline-start:-70px;bottom:-90px;
+  width:230px;height:230px;border-radius:50%;
+  background:radial-gradient(circle,rgba(180,71,44,.55),transparent 68%);
+  pointer-events:none;
+}
+.stat-label{
+  display:flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:500;
+  color:var(--ink-3);
+  margin-bottom:2px;
+}
+.stat--primary .stat-label{color:#c9c4ba}
+.stat-label .tick{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:0 0 6px}
+.stat--friday .stat-label .tick{background:#8c6fd8}
+.stat-num{
+  position:relative;
+  font-size:clamp(40px,5.6vw,56px);
+  font-weight:700;
+  line-height:1.1;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.stat-num small{
+  font-size:15px;font-weight:500;
+  color:var(--ink-3);
+  margin-inline-start:5px;
+  letter-spacing:0;
+}
+.stat--primary .stat-num small{color:#c9c4ba}
+.stat-aux{
+  position:relative;
+  margin-top:10px;
+  font-size:13px;
+  color:var(--ink-2);
+  line-height:1.6;
+}
+.stat--primary .stat-aux{color:#d9d4ca}
+.stat-aux .dot-sep{color:var(--ink-3);margin:0 6px}
+.stat-aux .holiday-name{color:var(--ink);font-weight:600}
+.stat--primary .stat-aux .holiday-name{color:#fbfaf7}
+.stat-aux .empty{color:var(--ink-3)}
+.stat-num .placeholder{color:var(--ink-3)}
+.stat--primary .stat-num .placeholder{color:#6f6a61}
+
+/* ---------- Calendar panel ---------- */
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:22px 24px 20px;
+  overflow:hidden;
+}
+.panel-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.panel-title{
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:-.01em;
+}
+.panel-title .year{
+  color:var(--accent);
+  margin-inline-start:6px;
+}
+.panel-note{font-size:12px;color:var(--ink-3)}
+
+.leg{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-bottom:18px;
+}
+.leg-item{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 11px;
+  border-radius:999px;
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  font-size:12px;
+  color:var(--ink-2);
+  line-height:1.5;
+}
+.swatch{width:9px;height:9px;border-radius:3px;flex:0 0 9px;display:inline-block}
+.swatch.holiday{background:var(--holiday);box-shadow:inset 0 0 0 1px rgba(122,43,29,.35)}
+.swatch.weekend{background:var(--weekend);box-shadow:inset 0 0 0 1px rgba(107,101,89,.35)}
+.swatch.leave{background:var(--leave);box-shadow:inset 0 0 0 1px rgba(107,74,18,.4)}
+.swatch.today{background:var(--today-bg)}
+
+.cal-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cal-grid{
+  width:100%;
+  min-width:640px;
+  border-collapse:separate;
+  border-spacing:0;
+  table-layout:fixed;
+}
+.cal-grid thead th{
+  padding:0 0 10px;
+  font-size:11.5px;
+  font-weight:500;
+  color:var(--ink-3);
+  text-align:start;
+  padding-inline-start:10px;
+  border-bottom:1px solid var(--line);
+}
+.cal-row{border-bottom:1px solid var(--line-2)}
+.cal-row:last-child{border-bottom:0}
+.cal-cell{
+  vertical-align:top;
+  height:98px;
+  padding:9px 10px 8px;
+  border-inline-start:1px solid var(--line-2);
+  border-radius:12px;
+  position:relative;
+  transition:background-color .18s ease, box-shadow .18s ease;
+}
+.cal-row .cal-cell:first-child{border-inline-start:0}
+.cal-cell.is-empty{background:transparent}
+.cal-cell.today{background:var(--today-bg);color:var(--today-ink);box-shadow:0 6px 18px -8px rgba(28,27,25,.55)}
+.cal-cell.holiday{background:var(--holiday);color:var(--holiday-ink)}
+.cal-cell.weekend{background:var(--weekend);color:var(--weekend-ink)}
+.cal-cell.leave{background:var(--leave);color:var(--leave-ink)}
+.cal-cell.holiday.weekend{background:color-mix(in srgb,var(--holiday) 68%,var(--weekend));color:var(--holiday-ink)}
+.cal-cell.leave.holiday{background:color-mix(in srgb,var(--leave) 70%,var(--holiday));color:var(--leave-ink)}
+.cal-cell.leave.weekend{background:color-mix(in srgb,var(--leave) 52%,var(--weekend));color:var(--leave-ink)}
+.cal-cell.today.holiday{background:var(--today-bg);color:var(--today-ink)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.cal-day{
+  font-size:17px;
+  font-weight:600;
+  line-height:1.25;
+  font-variant-numeric:tabular-nums;
+}
+.cal-jalali{
+  font-size:10.5px;
+  color:var(--ink-3);
+  font-weight:400;
+  white-space:nowrap;
+}
+.cal-cell.today .cal-jalali{color:#c9c4ba}
+.cal-cell.holiday .cal-jalali{color:var(--holiday-ink);opacity:.72}
+.cal-cell.leave .cal-jalali{color:var(--leave-ink);opacity:.78}
+.cal-title{
+  display:block;
+  margin-top:5px;
+  font-size:11px;
+  font-weight:500;
+  line-height:1.45;
+  color:var(--holiday-ink);
+}
+.cal-cell.today .cal-title{color:#f7f4ee}
+.cal-cell.leave .cal-title{color:var(--leave-ink)}
+.cal-tag{
+  display:inline-block;
+  margin-top:5px;
+  font-size:9.5px;
+  font-weight:600;
+  padding:1px 6px;
+  border-radius:999px;
+  background:rgba(107,74,18,.14);
+  color:var(--leave-ink);
+  line-height:1.8;
+}
+.cal-cell.today .cal-tag{background:rgba(251,250,247,.18);color:#f7f4ee}
+
+.panel-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:14px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+  font-size:12px;
+  color:var(--ink-3);
+}
+.panel-foot b{color:var(--ink-2);font-weight:500}
+
+.err{
+  max-width:560px;margin:40px auto;
+  background:#fbe9e4;border:1px solid #e8b8a9;color:var(--accent-ink);
+  padding:16px 18px;border-radius:var(--radius-sm);
+  font-size:13px;line-height:1.8;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width:720px){
+  body{padding:20px 14px 36px}
+  .band{grid-template-columns:1fr;gap:10px}
+  .stat{padding:18px 18px}
+  .panel{padding:16px 14px 14px;border-radius:var(--radius-sm)}
+  .page-head{margin-bottom:18px}
+  .leg{gap:6px;margin-bottom:14px}
+  .leg-item{font-size:11px;padding:4px 9px}
+  .cal-grid{min-width:560px}
+  .cal-cell{height:88px;padding:7px 8px 6px}
+  .cal-day{font-size:15px}
+  .cal-title{font-size:10.5px}
+}
+@media (max-width:480px){
+  body{padding:14px 10px 28px;font-size:14px}
+  .page-head{margin-bottom:14px}
+  .brand-mark{width:32px;height:32px;flex-basis:32px;border-radius:9px}
+  .brand h1{font-size:20px}
+  .head-meta{display:none}
+  .stat-num{font-size:36px}
+  .stat--primary::after{display:none}
+  .panel{padding:14px 10px 12px}
+  .panel-title{font-size:15px}
+  .cal-grid{min-width:480px}
+  .cal-cell{height:76px;padding:6px 6px 5px;border-radius:9px}
+  .cal-day{font-size:14px}
+  .cal-jalali{font-size:9px;display:none}
+  .cal-title{font-size:9.5px;margin-top:4px}
+  .cal-tag{display:none}
+  .panel-foot{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  .cal-cell{transition:none}
+}
+</style>
+</head>
+<body data-state="loading">
+<div id="app">
+  <header class="page-head">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="5" width="18" height="16" rx="4" fill="#fbfaf7"/>
+          <rect x="3" y="5" width="18" height="6" rx="3" fill="#b4472c"/>
+          <rect x="7.2" y="2.5" width="2" height="4.5" rx="1" fill="#fbfaf7"/>
+          <rect x="14.8" y="2.5" width="2" height="4.5" rx="1" fill="#fbfaf7"/>
+          <circle cx="12" cy="16" r="2.6" fill="#b4472c"/>
+        </svg>
+      </span>
+      <div>
+        <h1>تقویم تعطیلات ایران</h1>
+        <div class="sub">تعطیلات رسمی، جمعه‌ها و پیشنهاد مرخصی‌های هوشمند تا پایان سال</div>
+      </div>
+    </div>
+    <div class="head-meta"><span class="pulse" aria-hidden="true"></span>به‌روزرسانی ماهانه از time.ir</div>
+  </header>
+
+  <section class="band" aria-label="شمارش معکوس">
+    <div class="stat stat--primary">
+      <div class="stat-label"><span class="tick" aria-hidden="true"></span><span id="countdown-label">تعطیلی بعدی</span></div>
+      <div class="stat-num" id="countdown">--</div>
+      <div class="stat-aux" id="next-date"></div>
+    </div>
+    <div class="stat stat--friday">
+      <div class="stat-label"><span class="tick" aria-hidden="true"></span><span>جمعه بعدی</span></div>
+      <div class="stat-num" id="countdown-friday">--</div>
+      <div class="stat-aux" id="friday-date"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="تقویم">
+    <div class="panel-head">
+      <h2 class="panel-title" id="cal-title">تقویم سال جاری</h2>
+      <span class="panel-note" id="cal-note">روزهای تعطیل، جمعه‌ها و فرصت‌های مرخصی</span>
+    </div>
+    <div class="leg" aria-label="راهنمای رنگ‌ها">
+      <span class="leg-item"><span class="swatch today"></span>امروز</span>
+      <span class="leg-item"><span class="swatch holiday"></span>تعطیل رسمی</span>
+      <span class="leg-item"><span class="swatch weekend"></span>جمعه</span>
+      <span class="leg-item"><span class="swatch leave"></span>پیشنهاد مرخصی</span>
+    </div>
+    <div class="cal-wrap"><table class="cal-grid" id="cal-grid"></table></div>
+    <div class="panel-foot">
+      <span>آخرین به‌روزرسانی داده‌ها: <b id="updated">--</b></span>
+      <span>منبع: <b>time.ir</b></span>
+    </div>
+  </section>
+</div>
+<script>
+const PMONTHS=` + PM + `;
+const PWEEKDAYS=` + PW + `;
+const PD=(s)=>String(s==null?'':s).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]);
+
+function setText(id, html){const el=document.getElementById(id); if(el) el.innerHTML=html;}
+
+function renderCountdowns(d){
+  const nh=d.nextHoliday, nf=d.nextFriday;
+  if(nh){
+    const days=PD(nh.countdownDays);
+    setText('countdown', days+' <small>روز</small>');
+    setText('next-date',
+      '<span class="holiday-name">'+nh.titles.join('، ')+'</span><span class="dot-sep">·</span>'+
+      PD(nh.jd)+' '+PMONTHS[nh.jm-1]+' '+PD(nh.jy)+
+      '<span class="dot-sep">·</span>'+PD(nh.greg));
+  }else{
+    setText('countdown','<span class="placeholder">—</span>');
+    setText('next-date','<span class="empty">تعطیلی رسمی تا پایان سال ثبت نشده است</span>');
+  }
+  if(nf){
+    setText('countdown-friday', PD(nf.countdownDays)+' <small>روز</small>');
+    setText('friday-date', PD(nf.jd)+' '+PMONTHS[nf.jm-1]+' '+PD(nf.jy)+'<span class="dot-sep">·</span>'+PD(nf.greg));
+  }else{
+    setText('countdown-friday','<span class="placeholder">—</span>');
+    setText('friday-date','');
+  }
+}
+
+function renderCalendar(d){
+  const cal=d.calendar||[];
+  const wdNames=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه'];
+  let head='<thead><tr>';
+  wdNames.forEach(w=>head+='<th>'+w+'</th>');
+  head+='</tr></thead>';
+  let rows='', week=Array(7).fill(null);
+  const flush=()=>{
+    let tr='<tr class="cal-row">';
+    for(let c=0;c<7;c++){
+      const cell=week[c];
+      if(!cell){ tr+='<td class="cal-cell is-empty"></td>'; continue; }
+      const cls=['cal-cell'];
+      if(cell.today) cls.push('today');
+      if(cell.holiday) cls.push('holiday');
+      if(cell.weekend) cls.push('weekend');
+      if(cell.leave) cls.push('leave');
+      const titles=(cell.titles||[]).join('، ');
+      let html='<div class="cal-head"><span class="cal-day">'+PD(cell.jd)+'</span>';
+      html+='<span class="cal-jalali">'+PMONTHS[cell.jm-1].slice(0,4)+'</span></div>';
+      if(titles) html+='<span class="cal-title">'+titles+'</span>';
+      if(cell.leave) html+='<span class="cal-tag">مرخصی پیشنهادی</span>';
+      tr+='<td class="'+cls.join(' ')+'">'+html+'</td>';
+    }
+    tr+='</tr>';
+    rows+=tr;
+    week=Array(7).fill(null);
+  };
+  for(let k=0;k<cal.length;k++){
+    const cell=cal[k];
+    const col=(cell.wd+1)%7;
+    week[col]=cell;
+    if(cell.wd===5) flush();
+  }
+  if(week.some(Boolean)) flush();
+  document.getElementById('cal-grid').innerHTML=head+'<tbody>'+rows+'</tbody>';
+  setText('cal-title','تقویم سال <span class="year">'+PD(d.year)+'</span>');
+}
+
+async function load(){
+  try{
+    const r=await fetch('/api/holidays');
+    if(!r.ok) throw new Error('خطای سرور');
+    const d=await r.json();
+    if(d.error){
+      document.body.innerHTML='<div class="err">'+d.error+(d.detail?' : '+PD(d.detail):'')+'</div>';
+      return;
+    }
+    renderCountdowns(d);
+    renderCalendar(d);
+    setText('updated', PD(new Date(d.scrapedAt).toLocaleString('fa-IR',{timeZone:'Asia/Tehran'})));
+    document.body.setAttribute('data-state','ready');
+  }catch(e){
+    document.body.innerHTML='<div class="err">خطا در بارگذاری تقویم: '+PD(e.message)+'</div>';
+  }
+}
+load();
+</script>
+</body>
+</html>`;
 
 async function handlePage() {
   return new Response(HTML, { headers: { 'content-type': 'text/html; charset=utf-8' } });
